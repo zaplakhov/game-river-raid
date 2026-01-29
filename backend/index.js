@@ -1,6 +1,6 @@
 import fastify from 'fastify';
 import cors from '@fastify/cors';
-import static from '@fastify/static';
+import fastifyStatic from '@fastify/static';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -21,7 +21,7 @@ const distPath = path.join(__dirname, '../dist');
 if (!fs.existsSync(distPath)) {
   app.log.warn(`dist/ directory not found at ${distPath}`);
 } else {
-  app.register(static, {
+  app.register(fastifyStatic, {
     root: distPath,
     prefix: '/',
   });

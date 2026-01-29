@@ -1,0 +1,61 @@
+name: Deploy via Coolify.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64, coolify]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Pull latest code
+        run: |
+          cd /home/den/game-river-raid
+          git pull origin main
+
+      - name: Backup highscores
+        run: |
+          cd /home/den/game-river-raid
+          docker cp river-raid-app:/app/data/highscores.json ./highscores-backup-$(date +%Y%m%d-%H%M%S).json
+
+      - name: Rebuild and restart containers
+        run: |
+          cd /home/den/game-river-raid
+          docker-compose build
+          docker-compose up -d
+
+      - name: Wait for containers to start
+        run: sleep 30
+
+      - name: Health check
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://river.79z.ru/health)
+          if [ $response -ne 200 ]; then
+            echo "Health check failed with HTTP code: $response"
+            exit 1
+          fi
+          echo "Health check passed!"
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "Deployment failed! Rolling back..."
+          cd /home/den/game-river-raid
+          git reset --hard HEAD~1
+          docker-compose up -d
+
+      - name: Check logs on failure
+        if: failure()
+        run: |
+          echo "Fetching logs..."
+          cd /home/den/game-river-raid
+          docker-compose logs --tail=50
+
+      - name: Cleanup SSH
+        if: always()
+        run: rm -f ~/.ssh/id_rsa

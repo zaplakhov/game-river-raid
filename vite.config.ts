@@ -10,13 +10,14 @@ export default defineConfig(({ mode }) => {
         host: '0.0.0.0',
       },
       plugins: [],
-      define: {
-        'process.env.BACKEND_URL': JSON.stringify(env.BACKEND_URL || 'http://localhost:3001')
-      },
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        outDir: 'dist',
+        emptyOutDir: true,
       }
     };
   });

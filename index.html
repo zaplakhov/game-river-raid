@@ -664,8 +664,7 @@
 
             const fetchHighScores = async () => {
                 try {
-                    const backendUrl = process.env.BACKEND_URL || 'http://localhost:3001';
-                    const res = await fetch(`${backendUrl}/api/highscores`);
+                    const res = await fetch('/api/highscores');
                     if (res.ok) {
                         const data = await res.json();
                         setHighScores(data);
@@ -678,8 +677,7 @@
             const submitHighScore = async (score) => {
                 try {
                     const { playerId, displayName } = getTelegramUser();
-                    const backendUrl = process.env.BACKEND_URL || 'http://localhost:3001';
-                    const res = await fetch(`${backendUrl}/api/highscores`, {
+                    const res = await fetch('/api/highscores', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ playerId, displayName, score })

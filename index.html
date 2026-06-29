@@ -708,12 +708,12 @@
             const [resetTrigger, setResetTrigger] = useState(0);
 
             useEffect(() => {
-                window.Telegram.WebApp.ready();
+                try { window.Telegram?.WebApp?.ready(); } catch (e) {}
                 fetchHighScores();
             }, []);
 
             const getTelegramUser = () => {
-                const user = window.Telegram.WebApp.initDataUnsafe?.user;
+                const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
                 if (!user) {
                     let guestId = localStorage.getItem('guestPlayerId');
                     if (!guestId) {

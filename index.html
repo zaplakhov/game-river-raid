@@ -211,7 +211,10 @@
         const _tg = window.Telegram?.WebApp;
         if (_tg) _tg.expand();
         const CANVAS_WIDTH = window.innerWidth;
-        const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        const tgPlatform = window.Telegram?.WebApp?.platform || '';
+        const isMobile = 'ontouchstart' in window ||
+                         navigator.maxTouchPoints > 0 ||
+                         ['android', 'android_x', 'ios'].includes(tgPlatform);
         const CANVAS_HEIGHT = Math.max(400, Math.round((_tg?.viewportHeight ?? window.innerHeight) - 100));
 
         const COLORS = {

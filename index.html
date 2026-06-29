@@ -265,7 +265,7 @@
                 bridgeCount: 1,
                 lastSpawnedBridgeY: 0,
                 lastSpawnedFuelY: 0,
-                input: { left: false, right: false, up: false, down: false, fire: false }
+                input: { left: false, right: false, up: false, down: false, fire: false, tiltX: 0 }
             });
 
             const getBanks = (worldY) => {
@@ -409,8 +409,12 @@
                 s.fuel -= (0.042 + s.bridgeCount * 0.006) * speedFactor;
 
                 if (s.player.invul > 0) s.player.invul -= dt;
-                if (s.input.left) s.player.x -= 6.5;
-                if (s.input.right) s.player.x += 6.5;
+                if (s.input.tiltX !== 0) {
+                    s.player.x += s.input.tiltX * 6.5;
+                } else {
+                    if (s.input.left) s.player.x -= 6.5;
+                    if (s.input.right) s.player.x += 6.5;
+                }
 
                 const playerWorldY = s.scroll + (CANVAS_HEIGHT - s.player.y);
                 const b = getBanks(playerWorldY);
@@ -691,10 +695,15 @@
                 let onTilt = null;
                 if (settings.tiltControl) {
                     onTilt = (e) => {
-                        const gamma = e.gamma || 0;
+                        const g = e.gamma || 0;
+                        const dead = 5, maxTilt = 35;
                         const i = state.current.input;
-                        i.left = gamma < -8;
-                        i.right = gamma > 8;
+                        if (Math.abs(g) <= dead) {
+                            i.tiltX = 0;
+                        } else {
+                            const sign = g > 0 ? 1 : -1;
+                            i.tiltX = sign * Math.min(1, (Math.abs(g) - dead) / (maxTilt - dead));
+                        }
                     };
                     window.addEventListener('deviceorientation', onTilt);
                 }

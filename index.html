@@ -581,7 +581,7 @@
                             s.fuel = Math.min(100, s.fuel + fuelGain);
                             if (Math.floor(time/90)%2==0) audio.playSfx(500, 0.03, 'sine', 0.03);
                         } else if (s.player.invul <= 0) {
-                            onDeath(); resetLevel();
+                            onDeath(s.score); resetLevel();
                         }
                     }
                 });
@@ -755,9 +755,12 @@
                 }
             };
 
-            const handleDeath = useCallback(() => {
+            const finalScoreRef = useRef(0);
+
+            const handleDeath = useCallback((finalScore) => {
                 setLives(prev => {
                     if (prev <= 1) {
+                        finalScoreRef.current = finalScore;
                         setGameState(GameState.GAME_OVER);
                         return 0;
                     }
@@ -766,8 +769,8 @@
             }, []);
 
             useEffect(() => {
-                if (gameState === GameState.GAME_OVER && stats.score > 0) {
-                    submitHighScore(stats.score);
+                if (gameState === GameState.GAME_OVER && finalScoreRef.current > 0) {
+                    submitHighScore(finalScoreRef.current);
                 }
             }, [gameState]);
 

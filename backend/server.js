@@ -37,7 +37,7 @@ export const setupAPI = (app) => {
     const now = Date.now();
     const lastRequest = rateLimitMap.get(playerId);
     
-    if (lastRequest && now - lastRequest < 60000) {
+    if (lastRequest && now - lastRequest < 3000) {
       return false;
     }
     

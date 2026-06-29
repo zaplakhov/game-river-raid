@@ -132,13 +132,11 @@
             letter-spacing: 1px;
         }
         .touch-btn {
-            width: 72px;
-            height: 72px;
-            background: rgba(255,255,255,0.1);
-            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.06);
+            border: 1.5px solid rgba(255,255,255,0.18);
             border-radius: 50%;
-            color: rgba(255,255,255,0.8);
-            font-size: 28px;
+            color: rgba(255,255,255,0.5);
+            font-size: 26px;
             font-family: sans-serif;
             cursor: pointer;
             -webkit-tap-highlight-color: transparent;
@@ -147,8 +145,24 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            width: 66px;
+            height: 66px;
+            flex-shrink: 0;
         }
-        .touch-btn:active { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.6); }
+        .touch-btn:active { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); }
+        .touch-btn-sm {
+            width: 48px !important;
+            height: 48px !important;
+            font-size: 18px !important;
+        }
+        .touch-btn-fire {
+            width: 70px !important;
+            height: 70px !important;
+            background: rgba(180,0,0,0.1) !important;
+            border-color: rgba(255,60,60,0.25) !important;
+            color: rgba(255,80,80,0.6) !important;
+            font-size: 30px !important;
+        }
         @media (hover: hover) and (pointer: fine) {
             .touch-controls { display: none !important; }
         }
@@ -215,7 +229,7 @@
             const audio = useAudioEngine();
             
             const state = useRef({
-                player: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 80, vx: 0, invul: 0 },
+                player: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 160, vx: 0, invul: 0 },
                 entities: [],
                 bullets: [],
                 scroll: 0,
@@ -260,9 +274,9 @@
                 s.entities = [];
                 s.bullets = [];
                 s.fuel = 100;
-                const b = getBanks(s.scroll + 80);
+                const b = getBanks(s.scroll + 160);
                 s.player.x = (b.left + b.right) / 2;
-                s.player.y = CANVAS_HEIGHT - 80;
+                s.player.y = CANVAS_HEIGHT - 160;
                 s.speed = 3.6;
             };
 
@@ -662,16 +676,33 @@
             return (
                 <div id="game-container" style={{ position: 'relative' }}>
                     <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} style={{ display: 'block', width: '100%', height: '100%' }} />
-                    <div className="touch-controls" style={{ position: 'absolute', bottom: 16, left: 0, right: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 28px', pointerEvents: 'none' }}>
-                        <button className="touch-btn" style={{ pointerEvents: 'auto' }}
-                            onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
-                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.left = false; }}
-                            onTouchCancel={() => { state.current.input.left = false; }}>◀</button>
-                        <button className="touch-btn" style={{ pointerEvents: 'auto', background: 'rgba(210,0,0,0.2)', borderColor: 'rgba(210,0,0,0.5)' }}
-                            onTouchStart={(e) => { e.preventDefault(); state.current.input.fire = true; }}
-                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.fire = false; }}
-                            onTouchCancel={() => { state.current.input.fire = false; }}>●</button>
-                        <button className="touch-btn" style={{ pointerEvents: 'auto' }}
+                    <div className="touch-controls" style={{ position: 'absolute', bottom: 10, left: 0, right: 0, height: 120, pointerEvents: 'none' }}>
+                        {/* Left cluster: ◀ + speed ▲▼ */}
+                        <div style={{ position: 'absolute', bottom: 0, left: 10, display: 'flex', alignItems: 'flex-end', gap: 8, pointerEvents: 'none' }}>
+                            <button className="touch-btn" style={{ pointerEvents: 'auto' }}
+                                onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
+                                onTouchEnd={(e) => { e.preventDefault(); state.current.input.left = false; }}
+                                onTouchCancel={() => { state.current.input.left = false; }}>◀</button>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>
+                                <button className="touch-btn touch-btn-sm" style={{ pointerEvents: 'auto' }}
+                                    onTouchStart={(e) => { e.preventDefault(); state.current.input.up = true; }}
+                                    onTouchEnd={(e) => { e.preventDefault(); state.current.input.up = false; }}
+                                    onTouchCancel={() => { state.current.input.up = false; }}>▲</button>
+                                <button className="touch-btn touch-btn-sm" style={{ pointerEvents: 'auto' }}
+                                    onTouchStart={(e) => { e.preventDefault(); state.current.input.down = true; }}
+                                    onTouchEnd={(e) => { e.preventDefault(); state.current.input.down = false; }}
+                                    onTouchCancel={() => { state.current.input.down = false; }}>▼</button>
+                            </div>
+                        </div>
+                        {/* Center: FIRE */}
+                        <div style={{ position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none' }}>
+                            <button className="touch-btn touch-btn-fire" style={{ pointerEvents: 'auto' }}
+                                onTouchStart={(e) => { e.preventDefault(); state.current.input.fire = true; }}
+                                onTouchEnd={(e) => { e.preventDefault(); state.current.input.fire = false; }}
+                                onTouchCancel={() => { state.current.input.fire = false; }}>●</button>
+                        </div>
+                        {/* Right: ▶ */}
+                        <button className="touch-btn" style={{ position: 'absolute', bottom: 0, right: 10, pointerEvents: 'auto' }}
                             onTouchStart={(e) => { e.preventDefault(); state.current.input.right = true; }}
                             onTouchEnd={(e) => { e.preventDefault(); state.current.input.right = false; }}
                             onTouchCancel={() => { state.current.input.right = false; }}>▶</button>

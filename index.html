@@ -211,6 +211,7 @@
         const _tg = window.Telegram?.WebApp;
         if (_tg) _tg.expand();
         const CANVAS_WIDTH = window.innerWidth;
+        const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
         const CANVAS_HEIGHT = Math.max(400, Math.round((_tg?.viewportHeight ?? window.innerHeight) - 100));
 
         const COLORS = {
@@ -410,7 +411,7 @@
 
                 if (s.player.invul > 0) s.player.invul -= dt;
                 if (s.input.tiltX !== 0) {
-                    s.player.x += s.input.tiltX * 9.0;
+                    s.player.x += s.input.tiltX * 11.5;
                 } else {
                     if (s.input.left) s.player.x -= 6.5;
                     if (s.input.right) s.player.x += 6.5;
@@ -960,14 +961,16 @@
                                         {settings.soundEnabled ? 'ON' : 'OFF'}
                                     </button>
                                 </div>
-                                <div className="settings-row">
-                                    <span className="settings-label">TILT CONTROL</span>
-                                    <button
-                                        className={`settings-toggle ${settings.tiltControl ? 'on' : 'off'}`}
-                                        onClick={toggleTilt}>
-                                        {settings.tiltControl ? 'ON' : 'OFF'}
-                                    </button>
-                                </div>
+                                {isMobile && (
+                                    <div className="settings-row">
+                                        <span className="settings-label">TILT CONTROL</span>
+                                        <button
+                                            className={`settings-toggle ${settings.tiltControl ? 'on' : 'off'}`}
+                                            onClick={toggleTilt}>
+                                            {settings.tiltControl ? 'ON' : 'OFF'}
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

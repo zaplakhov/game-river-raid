@@ -715,7 +715,10 @@
                 return () => {
                     window.removeEventListener('keydown', e => hK(e, true));
                     window.removeEventListener('keyup', e => hK(e, false));
-                    if (onTilt) window.removeEventListener('deviceorientation', onTilt);
+                    if (onTilt) {
+                        window.removeEventListener('deviceorientation', onTilt);
+                        state.current.input.tiltX = 0;
+                    }
                     cancelAnimationFrame(requestRef.current);
                 }
             }, [gameState, resetTrigger, settings.tiltControl]);

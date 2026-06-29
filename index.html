@@ -155,14 +155,6 @@
             height: 48px !important;
             font-size: 18px !important;
         }
-        .touch-btn-fire {
-            width: 70px !important;
-            height: 70px !important;
-            background: rgba(180,0,0,0.1) !important;
-            border-color: rgba(255,60,60,0.25) !important;
-            color: rgba(255,80,80,0.6) !important;
-            font-size: 30px !important;
-        }
         @media (hover: hover) and (pointer: fine) {
             .touch-controls { display: none !important; }
         }
@@ -675,7 +667,11 @@
 
             return (
                 <div id="game-container" style={{ position: 'relative' }}>
-                    <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} style={{ display: 'block', width: '100%', height: '100%' }} />
+                    <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT}
+                        style={{ display: 'block', width: '100%', height: '100%' }}
+                        onTouchStart={(e) => { state.current.input.fire = true; }}
+                        onTouchEnd={() => { state.current.input.fire = false; }}
+                    />
                     <div className="touch-controls" style={{ position: 'absolute', bottom: 10, left: 0, right: 0, height: 120, pointerEvents: 'none' }}>
                         {/* Left cluster: ◀ + speed ▲▼ */}
                         <div style={{ position: 'absolute', bottom: 0, left: 10, display: 'flex', alignItems: 'flex-end', gap: 8, pointerEvents: 'none' }}>
@@ -693,13 +689,6 @@
                                     onTouchEnd={(e) => { e.preventDefault(); state.current.input.down = false; }}
                                     onTouchCancel={() => { state.current.input.down = false; }}>▼</button>
                             </div>
-                        </div>
-                        {/* Center: FIRE */}
-                        <div style={{ position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none' }}>
-                            <button className="touch-btn touch-btn-fire" style={{ pointerEvents: 'auto' }}
-                                onTouchStart={(e) => { e.preventDefault(); state.current.input.fire = true; }}
-                                onTouchEnd={(e) => { e.preventDefault(); state.current.input.fire = false; }}
-                                onTouchCancel={() => { state.current.input.fire = false; }}>●</button>
                         </div>
                         {/* Right: ▶ */}
                         <button className="touch-btn" style={{ position: 'absolute', bottom: 0, right: 10, pointerEvents: 'auto' }}

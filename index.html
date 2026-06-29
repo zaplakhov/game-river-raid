@@ -126,6 +126,28 @@
             line-height: 1.8;
             letter-spacing: 1px;
         }
+        canvas { touch-action: none; }
+        .touch-btn {
+            width: 72px;
+            height: 72px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            color: rgba(255,255,255,0.8);
+            font-size: 28px;
+            font-family: sans-serif;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .touch-btn:active { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.6); }
+        @media (hover: hover) and (pointer: fine) {
+            .touch-controls { display: none !important; }
+        }
     </style>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -632,8 +654,22 @@
             }, [gameState, resetTrigger]);
 
             return (
-                <div id="game-container" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+                <div id="game-container" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT, position: 'relative' }}>
                     <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} />
+                    <div className="touch-controls" style={{ position: 'absolute', bottom: 16, left: 0, right: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 28px', pointerEvents: 'none' }}>
+                        <button className="touch-btn" style={{ pointerEvents: 'auto' }}
+                            onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
+                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.left = false; }}
+                            onTouchCancel={() => { state.current.input.left = false; }}>◀</button>
+                        <button className="touch-btn" style={{ pointerEvents: 'auto', background: 'rgba(210,0,0,0.2)', borderColor: 'rgba(210,0,0,0.5)' }}
+                            onTouchStart={(e) => { e.preventDefault(); state.current.input.fire = true; }}
+                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.fire = false; }}
+                            onTouchCancel={() => { state.current.input.fire = false; }}>●</button>
+                        <button className="touch-btn" style={{ pointerEvents: 'auto' }}
+                            onTouchStart={(e) => { e.preventDefault(); state.current.input.right = true; }}
+                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.right = false; }}
+                            onTouchCancel={() => { state.current.input.right = false; }}>▶</button>
+                    </div>
                 </div>
             );
         };
@@ -814,6 +850,16 @@
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
+
+        const resizeGame = () => {
+            const wrapper = document.getElementById('game-wrapper');
+            if (!wrapper) return;
+            const scale = Math.min(window.innerWidth / 520, 1);
+            wrapper.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : '';
+        };
+        window.addEventListener('resize', resizeGame);
+        window.addEventListener('orientationchange', resizeGame);
+        setTimeout(resizeGame, 200);
     </script>
 <script type="module" src="/index.tsx"></script>
 </body>

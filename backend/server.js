@@ -83,31 +83,27 @@ export const setupAPI = (app) => {
       
       const highscores = await loadHighScores();
       
-      const existingEntryIndex = highscores.findIndex(h => h.playerId === playerId);
       const newEntry = {
         playerId,
         displayName: displayName.trim(),
         score,
         date: new Date().toISOString()
       };
-      
+
+      const existingEntryIndex = highscores.findIndex(h => h.playerId === playerId);
       if (existingEntryIndex >= 0) {
-        if (score > highscores[existingEntryIndex].score) {
-          highscores[existingEntryIndex] = newEntry;
-        } else {
-          reply.code(200).send({ message: 'Score not updated. Existing score is higher.' });
-          return;
-        }
+        highscores[existingEntryIndex] = newEntry;
       } else {
         highscores.push(newEntry);
       }
-      
-      await saveHighScores(highscores);
-      
+
+      // Keep last 5 players by recency
       const top10 = highscores
         .sort((a, b) => b.score - a.score)
         .slice(0, 10);
-      
+
+      await saveHighScores(top10);
+
       reply.code(201).send({ message: 'Score saved', highscores: top10 });
     } catch (error) {
       app.log.error('Error saving highscore:', error);

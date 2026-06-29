@@ -715,7 +715,12 @@
             const getTelegramUser = () => {
                 const user = window.Telegram.WebApp.initDataUnsafe?.user;
                 if (!user) {
-                    return { playerId: 'unknown', displayName: 'PlayerUnknown' };
+                    let guestId = localStorage.getItem('guestPlayerId');
+                    if (!guestId) {
+                        guestId = 'guest_' + Math.random().toString(36).substr(2, 9);
+                        localStorage.setItem('guestPlayerId', guestId);
+                    }
+                    return { playerId: guestId, displayName: 'Guest' };
                 }
                 const playerId = user.id.toString();
                 const firstName = user.first_name || '';

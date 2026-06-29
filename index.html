@@ -131,6 +131,37 @@
             line-height: 1.8;
             letter-spacing: 1px;
         }
+        .settings-panel {
+            margin-top: 16px;
+            width: 220px;
+            border-top: 1px solid #333;
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .settings-label {
+            font-size: 7px;
+            color: #666;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .settings-toggle {
+            font-size: 7px;
+            padding: 3px 10px;
+            border: 1px solid #444;
+            cursor: pointer;
+            letter-spacing: 1px;
+            font-family: 'Press Start 2P', cursive;
+            transition: background 0.1s;
+        }
+        .settings-toggle.on  { background: #00a000; color: #fff; border-color: #00d200; }
+        .settings-toggle.off { background: #222;    color: #555; border-color: #444; }
         .touch-btn {
             background: rgba(255,255,255,0.06);
             border: 1.5px solid rgba(255,255,255,0.18);
@@ -193,9 +224,12 @@
             MISSILE: '#ffffff'
         };
 
-        const useAudioEngine = () => {
+        const useAudioEngine = (soundEnabled) => {
             const ctxRef = useRef(null);
+            const enabledRef = useRef(soundEnabled);
+            enabledRef.current = soundEnabled;
             const playSfx = (freq, duration, type='square', volume=0.05) => {
+                if (!enabledRef.current) return;
                 try {
                     if (!ctxRef.current) ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
                     if (ctxRef.current.state === 'suspended') ctxRef.current.resume();
@@ -213,12 +247,12 @@
             return { playSfx };
         };
 
-        const GameEngine = ({ gameState, onDeath, setStats, resetTrigger }) => {
+        const GameEngine = ({ gameState, onDeath, setStats, resetTrigger, settings = { tiltControl: false, soundEnabled: true } }) => {
             const canvasRef = useRef(null);
             const requestRef = useRef();
             const lastTime = useRef(performance.now());
             const lastStatUpdate = useRef(0);
-            const audio = useAudioEngine();
+            const audio = useAudioEngine(settings.soundEnabled);
             
             const state = useRef({
                 player: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 160, vx: 0, invul: 0 },
@@ -653,7 +687,18 @@
                 };
                 window.addEventListener('keydown', e => hK(e, true));
                 window.addEventListener('keyup', e => hK(e, false));
-                
+
+                let onTilt = null;
+                if (settings.tiltControl) {
+                    onTilt = (e) => {
+                        const gamma = e.gamma || 0;
+                        const i = state.current.input;
+                        i.left = gamma < -8;
+                        i.right = gamma > 8;
+                    };
+                    window.addEventListener('deviceorientation', onTilt);
+                }
+
                 if (gameState === GameState.PLAYING) {
                     resetEntireState();
                     requestRef.current = requestAnimationFrame(update);
@@ -661,9 +706,10 @@
                 return () => {
                     window.removeEventListener('keydown', e => hK(e, true));
                     window.removeEventListener('keyup', e => hK(e, false));
+                    if (onTilt) window.removeEventListener('deviceorientation', onTilt);
                     cancelAnimationFrame(requestRef.current);
                 }
-            }, [gameState, resetTrigger]);
+            }, [gameState, resetTrigger, settings.tiltControl]);
 
             return (
                 <div id="game-container" style={{ position: 'relative' }}>
@@ -673,12 +719,14 @@
                         onTouchEnd={() => { state.current.input.fire = false; }}
                     />
                     <div className="touch-controls" style={{ position: 'absolute', bottom: 10, left: 0, right: 0, height: 120, pointerEvents: 'none' }}>
-                        {/* Left cluster: ◀ + speed ▲▼ */}
+                        {/* Left cluster: ◀ (hidden when tilt) + speed ▲▼ */}
                         <div style={{ position: 'absolute', bottom: 0, left: 10, display: 'flex', alignItems: 'flex-end', gap: 8, pointerEvents: 'none' }}>
-                            <button className="touch-btn" style={{ pointerEvents: 'auto' }}
-                                onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
-                                onTouchEnd={(e) => { e.preventDefault(); state.current.input.left = false; }}
-                                onTouchCancel={() => { state.current.input.left = false; }}>◀</button>
+                            {!settings.tiltControl && (
+                                <button className="touch-btn" style={{ pointerEvents: 'auto' }}
+                                    onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
+                                    onTouchEnd={(e) => { e.preventDefault(); state.current.input.left = false; }}
+                                    onTouchCancel={() => { state.current.input.left = false; }}>◀</button>
+                            )}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>
                                 <button className="touch-btn touch-btn-sm" style={{ pointerEvents: 'auto' }}
                                     onTouchStart={(e) => { e.preventDefault(); state.current.input.up = true; }}
@@ -690,11 +738,13 @@
                                     onTouchCancel={() => { state.current.input.down = false; }}>▼</button>
                             </div>
                         </div>
-                        {/* Right: ▶ */}
-                        <button className="touch-btn" style={{ position: 'absolute', bottom: 0, right: 10, pointerEvents: 'auto' }}
-                            onTouchStart={(e) => { e.preventDefault(); state.current.input.right = true; }}
-                            onTouchEnd={(e) => { e.preventDefault(); state.current.input.right = false; }}
-                            onTouchCancel={() => { state.current.input.right = false; }}>▶</button>
+                        {/* Right: ▶ (hidden when tilt) */}
+                        {!settings.tiltControl && (
+                            <button className="touch-btn" style={{ position: 'absolute', bottom: 0, right: 10, pointerEvents: 'auto' }}
+                                onTouchStart={(e) => { e.preventDefault(); state.current.input.right = true; }}
+                                onTouchEnd={(e) => { e.preventDefault(); state.current.input.right = false; }}
+                                onTouchCancel={() => { state.current.input.right = false; }}>▶</button>
+                        )}
                     </div>
                 </div>
             );
@@ -706,6 +756,28 @@
             const [lives, setLives] = useState(3);
             const [highScores, setHighScores] = useState([]);
             const [resetTrigger, setResetTrigger] = useState(0);
+            const [settings, setSettings] = useState(() => {
+                try {
+                    const s = localStorage.getItem('rr_settings');
+                    return s ? JSON.parse(s) : { tiltControl: false, soundEnabled: true };
+                } catch { return { tiltControl: false, soundEnabled: true }; }
+            });
+
+            useEffect(() => {
+                localStorage.setItem('rr_settings', JSON.stringify(settings));
+            }, [settings]);
+
+            const toggleTilt = async () => {
+                const newVal = !settings.tiltControl;
+                if (newVal && typeof DeviceOrientationEvent !== 'undefined' &&
+                    typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    try {
+                        const perm = await DeviceOrientationEvent.requestPermission();
+                        if (perm !== 'granted') return;
+                    } catch { return; }
+                }
+                setSettings(s => ({ ...s, tiltControl: newVal }));
+            };
 
             useEffect(() => {
                 try { window.Telegram?.WebApp?.ready(); } catch (e) {}
@@ -794,11 +866,12 @@
 
             return (
                 <div id="game-wrapper">
-                    <GameEngine 
-                        gameState={gameState} 
-                        onDeath={handleDeath} 
-                        setStats={setStats} 
-                        resetTrigger={resetTrigger} 
+                    <GameEngine
+                        gameState={gameState}
+                        onDeath={handleDeath}
+                        setStats={setStats}
+                        resetTrigger={resetTrigger}
+                        settings={settings}
                     />
 
                     <div className="dashboard">
@@ -864,6 +937,25 @@
                                 <div>ARROWS TO NAVIGATE</div>
                                 <div className="mt-1">UP / DOWN FOR SPEED</div>
                                 <div className="mt-1">SPACE TO FIRE</div>
+                            </div>
+
+                            <div className="settings-panel">
+                                <div className="settings-row">
+                                    <span className="settings-label">SOUND</span>
+                                    <button
+                                        className={`settings-toggle ${settings.soundEnabled ? 'on' : 'off'}`}
+                                        onClick={() => setSettings(s => ({ ...s, soundEnabled: !s.soundEnabled }))}>
+                                        {settings.soundEnabled ? 'ON' : 'OFF'}
+                                    </button>
+                                </div>
+                                <div className="settings-row">
+                                    <span className="settings-label">TILT CONTROL</span>
+                                    <button
+                                        className={`settings-toggle ${settings.tiltControl ? 'on' : 'off'}`}
+                                        onClick={toggleTilt}>
+                                        {settings.tiltControl ? 'ON' : 'OFF'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     )}

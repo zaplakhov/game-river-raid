@@ -92,12 +92,17 @@ export const setupAPI = (app) => {
 
       const existingEntryIndex = highscores.findIndex(h => h.playerId === playerId);
       if (existingEntryIndex >= 0) {
-        highscores[existingEntryIndex] = newEntry;
+        if (score > highscores[existingEntryIndex].score) {
+          highscores[existingEntryIndex] = newEntry;
+        } else {
+          const top10current = highscores.sort((a, b) => b.score - a.score).slice(0, 10);
+          reply.code(200).send({ message: 'Score not a new personal best', highscores: top10current });
+          return;
+        }
       } else {
         highscores.push(newEntry);
       }
 
-      // Keep last 5 players by recency
       const top10 = highscores
         .sort((a, b) => b.score - a.score)
         .slice(0, 10);

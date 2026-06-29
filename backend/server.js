@@ -7,7 +7,7 @@ import { dirname, join } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const HIGHSCORES_FILE = join(__dirname, 'highscores.json');
+const HIGHSCORES_FILE = process.env.HIGHSCORES_FILE || join(__dirname, '..', 'data', 'highscores.json');
 
 const rateLimitMap = new Map();
 

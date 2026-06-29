@@ -10,28 +10,32 @@
     <style>
         body {
             font-family: 'Press Start 2P', cursive;
-            background-color: #1a1a1a;
+            background-color: #000;
             color: #ffffff;
             overflow: hidden;
             touch-action: none;
             margin: 0;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
             height: 100vh;
+            width: 100vw;
         }
         #game-wrapper {
             background-color: #000;
-            border: 4px solid #444;
-            box-shadow: 0 0 50px rgba(0,0,0,0.5);
             position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
         }
         #game-container {
             position: relative;
             background: #0000d2;
             overflow: hidden;
+            flex: 1;
         }
-        canvas { display: block; }
+        canvas { display: block; touch-action: none; }
         
         .dashboard {
             background-color: #000;
@@ -40,6 +44,7 @@
             font-size: 10px;
             user-select: none;
             border-top: 4px solid #333;
+            flex-shrink: 0;
         }
 
         .fuel-section {
@@ -126,7 +131,6 @@
             line-height: 1.8;
             letter-spacing: 1px;
         }
-        canvas { touch-action: none; }
         .touch-btn {
             width: 72px;
             height: 72px;
@@ -167,8 +171,10 @@
             MISSILE: 'MISSILE', ISLAND: 'ISLAND' 
         };
 
-        const CANVAS_WIDTH = 512;
-        const CANVAS_HEIGHT = 560;
+        const _tg = window.Telegram?.WebApp;
+        if (_tg) _tg.expand();
+        const CANVAS_WIDTH = window.innerWidth;
+        const CANVAS_HEIGHT = Math.max(400, Math.round((_tg?.viewportHeight ?? window.innerHeight) - 100));
 
         const COLORS = {
             WATER: '#0000d2',
@@ -209,7 +215,7 @@
             const audio = useAudioEngine();
             
             const state = useRef({
-                player: { x: CANVAS_WIDTH / 2, y: 480, vx: 0, invul: 0 },
+                player: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 80, vx: 0, invul: 0 },
                 entities: [],
                 bullets: [],
                 scroll: 0,
@@ -254,9 +260,9 @@
                 s.entities = [];
                 s.bullets = [];
                 s.fuel = 100;
-                const b = getBanks(s.scroll + (CANVAS_HEIGHT - 480));
+                const b = getBanks(s.scroll + 80);
                 s.player.x = (b.left + b.right) / 2;
-                s.player.y = 480;
+                s.player.y = CANVAS_HEIGHT - 80;
                 s.speed = 3.6;
             };
 
@@ -654,8 +660,8 @@
             }, [gameState, resetTrigger]);
 
             return (
-                <div id="game-container" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT, position: 'relative' }}>
-                    <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} />
+                <div id="game-container" style={{ position: 'relative' }}>
+                    <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} style={{ display: 'block', width: '100%', height: '100%' }} />
                     <div className="touch-controls" style={{ position: 'absolute', bottom: 16, left: 0, right: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 28px', pointerEvents: 'none' }}>
                         <button className="touch-btn" style={{ pointerEvents: 'auto' }}
                             onTouchStart={(e) => { e.preventDefault(); state.current.input.left = true; }}
@@ -851,15 +857,6 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
 
-        const resizeGame = () => {
-            const wrapper = document.getElementById('game-wrapper');
-            if (!wrapper) return;
-            const scale = Math.min(window.innerWidth / 520, 1);
-            wrapper.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : '';
-        };
-        window.addEventListener('resize', resizeGame);
-        window.addEventListener('orientationchange', resizeGame);
-        setTimeout(resizeGame, 200);
     </script>
 <script type="module" src="/index.tsx"></script>
 </body>

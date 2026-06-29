@@ -383,7 +383,7 @@
                 
                 if ((s.player.x < b.left + 12 || s.player.x > b.right - 12 || s.fuel <= 0) && s.player.invul <= 0) {
                     audio.playSfx(60, 0.8, 'sawtooth', 0.2);
-                    onDeath();
+                    onDeath(s.score);
                     resetLevel();
                 }
 
